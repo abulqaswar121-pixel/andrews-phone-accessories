@@ -160,8 +160,32 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background: oklch(0.8 0.12 85 / 35%);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--gold) 35%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--gold) 35%, transparent);
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
@@ -263,6 +287,16 @@
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
   background: color-mix(in oklab, var(--background) 88%, transparent);
   backdrop-filter: blur(1rem);
+  transition:
+    background 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: color-mix(in oklab, var(--gold) 36%, transparent);
+  background: oklch(0.115 0.025 262 / 94%);
+  box-shadow: 0 0.6rem 1.6rem oklch(0.05 0.02 262 / 50%);
 }
 
 .header-inner {
@@ -406,13 +440,93 @@
 .hero__title {
   max-width: 14ch;
   margin: 1rem 0;
-  background-image: var(--gold-gradient);
+  background-image: linear-gradient(
+    110deg,
+    var(--gold-deep) 0%,
+    var(--gold) 22%,
+    var(--gold-bright) 42%,
+    #fff6d8 50%,
+    var(--gold-bright) 58%,
+    var(--gold) 78%,
+    var(--gold-deep) 100%
+  );
+  background-size: 220% 100%;
   background-clip: text;
   font-size: clamp(2.35rem, 5.2vw + 1rem, 4.2rem);
   font-weight: 850;
   letter-spacing: -0.02em;
   line-height: 1.04;
   color: transparent;
+  animation: title-shimmer 7s linear infinite;
+}
+
+/* --------------------------- Scroll progress bar --------------------------- */
+
+.scroll-progress {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--gold-gradient);
+  box-shadow: 0 0 0.6rem oklch(0.75 0.12 84 / 45%);
+  transition: width 90ms linear;
+}
+
+/* ------------------------- Reveal on scroll motion ------------------------- */
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(1.4rem);
+  transition:
+    opacity 650ms ease,
+    transform 650ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------ Hero backdrop ------------------------------ */
+
+.hero__bg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+  transform-origin: 62% 45%;
+  animation: kenburns 30s ease-in-out infinite alternate;
+}
+
+.hero__bg::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      97deg,
+      oklch(0.145 0.028 262 / 95%) 4%,
+      oklch(0.145 0.028 262 / 80%) 36%,
+      oklch(0.145 0.028 262 / 38%) 68%,
+      oklch(0.145 0.028 262 / 58%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(0.145 0.028 262 / 62%) 0%,
+      transparent 26%,
+      oklch(0.145 0.028 262 / 55%) 76%,
+      oklch(0.145 0.028 262 / 94%) 100%
+    );
+  content: "";
 }
 
 .hero__subtitle {
@@ -520,6 +634,57 @@
   object-fit: cover;
 }
 
+/* ---------------------------- Trust marquee bar ---------------------------- */
+
+.trust-marquee {
+  overflow: hidden;
+  border-block: 1px solid color-mix(in oklab, var(--gold) 28%, transparent);
+  background: linear-gradient(
+    90deg,
+    oklch(0.17 0.035 262 / 85%),
+    color-mix(in oklab, var(--card) 62%, var(--royal) 38%),
+    oklch(0.17 0.035 262 / 85%)
+  );
+  padding-block: 0.72rem;
+}
+
+.trust-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 34s linear infinite;
+}
+
+.trust-marquee:hover .trust-marquee__track {
+  animation-play-state: paused;
+}
+
+.trust-marquee__group {
+  display: flex;
+  align-items: center;
+}
+
+.trust-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.4rem;
+  padding-right: 2.4rem;
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.trust-marquee__item::after {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  background: var(--gold);
+  transform: rotate(45deg);
+  content: "";
+}
+
 /* ------------------------------- Sections ------------------------------- */
 
 .section-band {
@@ -603,6 +768,19 @@
   box-shadow: 0 0.4rem 1.2rem oklch(0.65 0.12 82 / 30%);
 }
 
+.tab__count {
+  margin-left: 0.45rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: oklch(0.8 0.12 85 / 16%);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.tab--active .tab__count {
+  background: oklch(0.2 0.04 80 / 16%);
+}
+
 /* ---------------------------- Product cards ---------------------------- */
 
 .product-grid {
@@ -649,8 +827,27 @@
   transition: transform 400ms ease;
 }
 
+.product-card__media::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    oklch(0.9 0.1 90 / 13%) 50%,
+    transparent 65%
+  );
+  transform: translateX(-130%);
+  transition: transform 750ms ease;
+  pointer-events: none;
+  content: "";
+}
+
 .product-card:hover .product-card__media img {
   transform: scale(1.05);
+}
+
+.product-card:hover .product-card__media::after {
+  transform: translateX(130%);
 }
 
 .product-card__tag {
@@ -766,6 +963,136 @@
 
 .qty-control--sm .qty-control__value {
   font-size: 0.85rem;
+}
+
+/* ------------------------------- Benefits ------------------------------- */
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.benefit-card {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in oklab, var(--gold) 24%, transparent);
+  border-radius: 1.05rem;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card) 96%, var(--royal) 4%),
+    var(--card)
+  );
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.benefit-card:hover {
+  border-color: color-mix(in oklab, var(--gold) 55%, transparent);
+  box-shadow: var(--shadow-gold);
+  transform: translateY(-3px);
+}
+
+.benefit-card__icon {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--gold) 42%, transparent);
+  border-radius: 0.8rem;
+  background: oklch(0.8 0.12 85 / 10%);
+  color: var(--gold-bright);
+}
+
+.benefit-card__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.benefit-card h3 {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.benefit-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ---------------------------------- FAQ ---------------------------------- */
+
+.faq-list {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 46rem;
+}
+
+.faq-item {
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
+  border-radius: 0.95rem;
+  background: var(--card);
+  transition: border-color 180ms ease;
+}
+
+.faq-item[open] {
+  border-color: color-mix(in oklab, var(--gold) 42%, transparent);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item__icon {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+  border-radius: 50%;
+  color: var(--gold-bright);
+  transition:
+    transform 220ms ease,
+    background 220ms ease;
+}
+
+.faq-item__icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.faq-item[open] .faq-item__icon {
+  background: oklch(0.8 0.12 85 / 14%);
+  transform: rotate(45deg);
+}
+
+.faq-item p {
+  max-width: 40rem;
+  margin: 0;
+  padding: 0 1.1rem 1.05rem;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  line-height: 1.7;
 }
 
 /* ------------------------------ Visit us ------------------------------ */
@@ -987,6 +1314,34 @@
   font-size: 0.85rem;
 }
 
+.footer__nav {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.footer__nav h3,
+.footer__contact h3 {
+  margin: 0 0 0.2rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.footer__nav a {
+  width: fit-content;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.footer__nav a:hover {
+  color: var(--gold-bright);
+}
+
 .footer__contact {
   display: grid;
   gap: 0.5rem;
@@ -1049,6 +1404,43 @@
   height: 1.7rem;
 }
 
+.whatsapp-float::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid oklch(0.72 0.19 152 / 55%);
+  border-radius: 50%;
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  pointer-events: none;
+  content: "";
+}
+
+.whatsapp-float__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.7rem);
+  translate: 0 -50%;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+  border-radius: 999px;
+  background: oklch(0.13 0.025 262 / 95%);
+  color: var(--gold-bright);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(0.4rem);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  pointer-events: none;
+}
+
+.whatsapp-float:hover .whatsapp-float__label,
+.whatsapp-float:focus-visible .whatsapp-float__label {
+  opacity: 1;
+  transform: none;
+}
+
 /* ------------------------------ Order cart ------------------------------ */
 
 .cart-overlay {
@@ -1084,6 +1476,31 @@
 
 .cart-panel__head .section-title {
   font-size: 1.5rem;
+}
+
+.cart-panel__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-clear {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.cart-clear:hover {
+  border-color: color-mix(in oklab, var(--gold) 50%, transparent);
+  color: var(--gold-bright);
 }
 
 .cart-panel__body {
@@ -1299,6 +1716,45 @@
   }
 }
 
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes title-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
 /* ------------------------------ Breakpoints ------------------------------ */
 
 @media (min-width: 480px) {
@@ -1324,6 +1780,9 @@
   .section-pad {
     padding-block: 4.5rem;
   }
+  .benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 900px) {
@@ -1341,8 +1800,9 @@
     gap: 2rem;
   }
   .footer__inner {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.1fr) auto auto;
     align-items: start;
+    column-gap: 3rem;
     padding-bottom: 2.25rem;
   }
   .footer__contact {
@@ -1365,6 +1825,15 @@
   }
   .section-pad {
     padding-block: 5.5rem;
+  }
+  .benefit-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .whatsapp-float__label {
+    display: none;
   }
 }
 

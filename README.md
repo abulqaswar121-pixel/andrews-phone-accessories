@@ -30,10 +30,21 @@ SECTIONS (one page, in order)
    Ksh, customer name + Eldoret delivery area fields, and a big "Send Order on WhatsApp" button
    that opens wa.me/254733425404 with a pre-filled message.
 
-4. Visit us: "Eldoret Town, Shop No. 48", opening hours, a live "Open Today / Closed Today" badge
+4. Moving trust marquee: a scrolling gold strip of store highlights (pauses on hover).
+
+5. Why shop with us: four benefit cards (wide range, fair prices, easy WhatsApp ordering,
+   friendly local shop).
+
+6. Visit us: "Eldoret Town, Shop No. 48", opening hours, a live "Open Today / Closed Today" badge
    computed in Africa/Nairobi time, Get Directions + Ask on WhatsApp buttons and a map graphic.
 
-5. Footer: logo, WhatsApp/call 0733425404, hours, and "Website by Najeeb Digital Hub".
+7. FAQs: five short question/answer cards covering ordering, delivery, location and advice.
+
+8. Footer: logo, WhatsApp/call 0733425404, hours, and "Website by Najeeb Digital Hub".
+
+Motion & polish: hero background photo with slow Ken Burns zoom and gold shimmer headline,
+scroll-reveal sections, gold scroll-progress bar, header elevation on scroll, card shine sweep,
+pulsing WhatsApp float — all disabled under `prefers-reduced-motion`.
 
 EXTRA
 

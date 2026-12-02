@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bike,
   Clock3,
+  HandCoins,
   MapPin,
+  MessageCircle,
   Minus,
   Navigation,
+  Package,
   Plus,
   ShieldCheck,
   ShoppingBag,
+  Store,
   Tag,
   X,
 } from "lucide-react";
@@ -46,6 +50,67 @@ const DELIVERY_AREAS = [
   "Chepkwony",
   "Elgon View",
   "Other area",
+];
+
+const MARQUEE_ITEMS = [
+  "Genuine Quality",
+  "Affordable Prices",
+  "Quick Town Delivery",
+  "Shop No. 48, Eldoret Town",
+  "Order on WhatsApp",
+  "Mon – Sat 8:00 AM – 8:00 PM",
+  "Sun 10:00 AM – 6:00 PM",
+];
+
+const BENEFITS = [
+  {
+    icon: Package,
+    title: "Wide range of accessories",
+    text: "Covers, protectors, chargers, cables, audio, power banks and holders — all under one roof.",
+  },
+  {
+    icon: HandCoins,
+    title: "Fair, honest prices",
+    text: "Every price is clear and in Ksh from day one. No surprises at the counter.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Easy WhatsApp ordering",
+    text: "Build your order here and send it in one tidy message. We confirm fast.",
+  },
+  {
+    icon: Store,
+    title: "A friendly local shop",
+    text: "Real people at Shop No. 48 who know every device and love a good match.",
+  },
+];
+
+const FAQS = [
+  {
+    question: "How do I place an order?",
+    answer:
+      "Add what you need to your order, pop in your name and delivery area, then tap “Send Order on WhatsApp”. We receive a tidy list of your items and confirm right away.",
+  },
+  {
+    question: "Do you deliver within Eldoret?",
+    answer:
+      "Yes — quick town delivery from Shop No. 48. Tell us your area in the order and we'll bring your accessories over.",
+  },
+  {
+    question: "Where is the shop?",
+    answer:
+      "Eldoret Town, Shop No. 48. We're open Monday to Saturday, 8:00 AM – 8:00 PM, and Sunday, 10:00 AM – 6:00 PM.",
+  },
+  {
+    question: "Can I check availability before ordering?",
+    answer:
+      "Of course. Message us on WhatsApp at 0733425404 and we'll confirm stock and answer any questions before you buy.",
+  },
+  {
+    question: "I'm not sure what I need — can you help?",
+    answer:
+      "Send us your phone model and how you use it day to day, and we'll suggest the right cover, charger or audio gear for your budget.",
+  },
 ];
 
 function whatsappLink(message: string) {
@@ -102,15 +167,13 @@ export const Route = createFileRoute("/")({
           "Quality phone covers, fast chargers, power banks, earphones and speakers in Eldoret, Kenya. Shop No. 48, Eldoret Town — order easily on WhatsApp.",
       },
       { name: "theme-color", content: "#05070f" },
-      {
-        property: "og:title",
-        content: "Andrews Phone Accessories | Eldoret",
-      },
+      { property: "og:title", content: "Andrews Phone Accessories | Eldoret" },
       {
         property: "og:description",
         content:
           "Durable covers, fast chargers, power banks and sound accessories at Shop No. 48, Eldoret Town. Order on WhatsApp.",
       },
+      { property: "og:image", content: "/images/hero-bg.jpg" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -119,11 +182,61 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify(localBusinessSchema),
       },
+      {
+        // Lets CSS hide reveal-on-scroll content only when JavaScript can show it again.
+        children: "document.documentElement.classList.add('js');",
+      },
     ],
   }),
 });
 
-/* ---------------------------------- Open status --------------------------------- */
+/* ------------------------------- Scroll effects ------------------------------- */
+
+function useScrollEffects() {
+  const barRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const progress = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      if (barRef.current) barRef.current.style.width = `${progress}%`;
+      headerRef.current?.classList.toggle("is-scrolled", doc.scrollTop > 8);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  return { barRef, headerRef };
+}
+
+function useScrollReveal(replayKey: unknown) {
+  useEffect(() => {
+    const nodes = document.querySelectorAll<HTMLElement>(".reveal:not(.is-visible)");
+    if (nodes.length === 0) return;
+    if (!("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [replayKey]);
+}
+
+/* -------------------------------- Open status -------------------------------- */
 
 // Minutes from midnight, Eldoret (Africa/Nairobi) local time. Sunday first.
 const OPENING_HOURS: [number, number][] = [
@@ -180,7 +293,10 @@ function computeOpenStatus(date = new Date()): OpenStatus {
     return { isOpen: true, label: `Open Today · until ${formatClock(closes)}` };
   }
   if (minutes < opens) {
-    return { isOpen: false, label: `Closed Today · opens ${formatClock(opens)}` };
+    return {
+      isOpen: false,
+      label: `Closed Today · opens ${formatClock(opens)}`,
+    };
   }
   const nextDay = (weekday + 1) % 7;
   const nextOpens = (OPENING_HOURS[nextDay] ?? DEFAULT_HOURS)[0];
@@ -222,6 +338,16 @@ function Index() {
   const [activeCategory, setActiveCategory] = useState<ProductCategoryId | "all">("all");
 
   const openStatus = useOpenStatus();
+  const { barRef, headerRef } = useScrollEffects();
+  useScrollReveal(activeCategory);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<ProductCategoryId, number>();
+    for (const product of products) {
+      counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    }
+    return counts;
+  }, []);
 
   const cartItems = products.filter((product) => (quantities[product.id] ?? 0) > 0);
   const cartCount = cartItems.reduce((sum, product) => sum + (quantities[product.id] ?? 0), 0);
@@ -261,7 +387,9 @@ function Index() {
 
   return (
     <>
-      <header className="site-header">
+      <div className="scroll-progress" ref={barRef} aria-hidden="true" />
+
+      <header className="site-header" ref={headerRef}>
         <div className="site-container header-inner">
           <a className="brand-lockup" href="#top" aria-label="Andrews Phone Accessories home">
             <img src="/logo.png" alt="Andrews Phone Accessories logo" />
@@ -298,6 +426,9 @@ function Index() {
 
       <main>
         <section className="hero" id="top" aria-labelledby="hero-title">
+          <div className="hero__bg" aria-hidden="true">
+            <img src="/images/hero-bg.jpg" alt="" fetchPriority="high" />
+          </div>
           <div className="site-container hero__inner">
             <div className="hero__copy">
               <span className="eyebrow">Eldoret Town · Shop No. 48</span>
@@ -360,13 +491,31 @@ function Index() {
           </div>
         </section>
 
+        <div className="trust-marquee" aria-label="Store highlights">
+          <div className="trust-marquee__track">
+            {[0, 1].map((copy) => (
+              <div
+                className="trust-marquee__group"
+                key={copy}
+                aria-hidden={copy === 1 ? true : undefined}
+              >
+                {MARQUEE_ITEMS.map((item) => (
+                  <span className="trust-marquee__item" key={item}>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <section
           className="section-band section-pad"
           id="products"
           aria-labelledby="products-title"
         >
           <div className="site-container">
-            <div className="section-head">
+            <div className="section-head reveal">
               <span className="eyebrow">The collection</span>
               <h2 className="section-title section-title--gold" id="products-title">
                 Shop by category
@@ -387,11 +536,16 @@ function Index() {
                   onClick={() => setActiveCategory(category.id)}
                 >
                   {category.label}
+                  {category.id !== "all" && (
+                    <span className="tab__count">
+                      {categoryCounts.get(category.id as ProductCategoryId) ?? 0}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
 
-            <div className="product-grid">
+            <div className="product-grid reveal">
               {visibleProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -405,9 +559,38 @@ function Index() {
           </div>
         </section>
 
+        <section className="section-band section-pad" id="why" aria-labelledby="why-title">
+          <div className="site-container">
+            <div className="section-head reveal">
+              <span className="eyebrow">Why Andrews</span>
+              <h2 className="section-title" id="why-title">
+                Why shop with us
+              </h2>
+              <p className="section-caption">
+                A local shop run like the good ones — honest, quick and close.
+              </p>
+            </div>
+            <div className="benefit-grid">
+              {BENEFITS.map((benefit, index) => (
+                <article
+                  className="benefit-card reveal"
+                  style={{ "--reveal-delay": `${index * 80}ms` } as CSSProperties}
+                  key={benefit.title}
+                >
+                  <span className="benefit-card__icon">
+                    <benefit.icon aria-hidden="true" />
+                  </span>
+                  <h3>{benefit.title}</h3>
+                  <p>{benefit.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="section-band section-pad" id="visit" aria-labelledby="visit-title">
           <div className="site-container">
-            <div className="section-head">
+            <div className="section-head reveal">
               <span className="eyebrow">Come say hello</span>
               <h2 className="section-title section-title--gold" id="visit-title">
                 Visit us in Eldoret
@@ -417,7 +600,7 @@ function Index() {
               </p>
             </div>
 
-            <div className="visit-layout">
+            <div className="visit-layout reveal">
               <div className="visit-card">
                 <div className="visit-row">
                   <span className="visit-row__icon">
@@ -505,6 +688,31 @@ function Index() {
             </div>
           </div>
         </section>
+
+        <section className="section-band section-pad" id="faq" aria-labelledby="faq-title">
+          <div className="site-container">
+            <div className="section-head reveal">
+              <span className="eyebrow">Good to know</span>
+              <h2 className="section-title" id="faq-title">
+                Questions, answered
+              </h2>
+              <p className="section-caption">Everything customers ask before their first order.</p>
+            </div>
+            <div className="faq-list reveal">
+              {FAQS.map((faq) => (
+                <details className="faq-item" key={faq.question}>
+                  <summary>
+                    {faq.question}
+                    <span className="faq-item__icon" aria-hidden="true">
+                      <Plus />
+                    </span>
+                  </summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="footer">
@@ -516,7 +724,15 @@ function Index() {
             </a>
             <p>Your neighbourhood phone accessories shop in Eldoret.</p>
           </div>
+          <nav className="footer__nav" aria-label="Footer">
+            <h3>Explore</h3>
+            <a href="#products">Products</a>
+            <a href="#why">Why us</a>
+            <a href="#visit">Visit us</a>
+            <a href="#faq">FAQs</a>
+          </nav>
           <div className="footer__contact">
+            <h3>Contact</h3>
             <a href={whatsappLink(GREETING)} target="_blank" rel="noreferrer">
               <WhatsAppIcon /> {WHATSAPP_DISPLAY}
             </a>
@@ -536,6 +752,9 @@ function Index() {
         aria-label="Chat with Andrews Phone Accessories on WhatsApp"
         title="Chat on WhatsApp"
       >
+        <span className="whatsapp-float__label" aria-hidden="true">
+          Chat with us
+        </span>
         <WhatsAppIcon />
       </a>
 
@@ -559,14 +778,21 @@ function Index() {
                   Your Order
                 </h2>
               </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => setCartOpen(false)}
-                aria-label="Close order"
-              >
-                <X aria-hidden="true" />
-              </button>
+              <div className="cart-panel__head-actions">
+                {cartItems.length > 0 && (
+                  <button type="button" className="cart-clear" onClick={() => setQuantities({})}>
+                    Clear
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => setCartOpen(false)}
+                  aria-label="Close order"
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </div>
             </header>
 
             {cartItems.length > 0 ? (
@@ -591,7 +817,10 @@ function Index() {
                     type="text"
                     value={customer.name}
                     onChange={(event) =>
-                      setCustomer((current) => ({ ...current, name: event.target.value }))
+                      setCustomer((current) => ({
+                        ...current,
+                        name: event.target.value,
+                      }))
                     }
                     placeholder="e.g. Andrew Kiptoo"
                     autoComplete="name"
@@ -604,7 +833,10 @@ function Index() {
                     list="eldoret-areas"
                     value={customer.area}
                     onChange={(event) =>
-                      setCustomer((current) => ({ ...current, area: event.target.value }))
+                      setCustomer((current) => ({
+                        ...current,
+                        area: event.target.value,
+                      }))
                     }
                     placeholder="e.g. Pipe Line, Soy, Ushurwa"
                   />
