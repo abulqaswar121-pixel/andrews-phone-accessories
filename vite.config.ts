@@ -15,4 +15,10 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      // Allow the Arena/e2b preview host (and Lovable preview hosts) to reach the dev server.
+      allowedHosts: [".e2b.app", ".lovableproject.com", ".lovable.app"],
+    },
+  },
 });

@@ -79,10 +79,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Andrews Phone Accessories | Eldoret" },
-      { name: "description", content: "Shop phone accessories in Eldoret, Kenya, with easy ordering on WhatsApp." },
-      { name: "author", content: "Lovable" },
+      {
+        name: "description",
+        content:
+          "Quality phone covers, fast chargers, power banks, earphones and speakers in Eldoret, Kenya. Shop No. 48, Eldoret Town — order easily on WhatsApp.",
+      },
+      { name: "author", content: "Najeeb Digital Hub" },
+      { name: "theme-color", content: "#05070f" },
       { property: "og:title", content: "Andrews Phone Accessories | Eldoret" },
-      { property: "og:description", content: "Shop phone accessories in Eldoret, Kenya, with easy ordering on WhatsApp." },
+      {
+        property: "og:description",
+        content:
+          "Durable covers, fast chargers, power banks and sound accessories at Shop No. 48, Eldoret Town. Order on WhatsApp.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
