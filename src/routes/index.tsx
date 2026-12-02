@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bike,
+  CheckCircle2,
   Clock3,
+  Eye,
   HandCoins,
   HelpCircle,
   MapPin,
@@ -133,7 +135,9 @@ const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: "Andrews Phone Accessories",
+  image: "/images/og-preview.jpg",
   telephone: STORE_PHONE_INTL,
+  priceRange: "Ksh 300 - Ksh 2,500",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Shop No. 48, Eldoret Town",
@@ -167,7 +171,7 @@ const localBusinessSchema = {
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    meta: [{ title: "Andrews Phone Accessories | Eldoret" }],
+    meta: [{ title: "Andrews Phone Accessories | Eldoret Town, Shop No. 48" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -322,6 +326,7 @@ function Index() {
   const [quantities, setQuantities] = useState<OrderQuantities>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [customer, setCustomer] = useState({ name: "", area: "" });
   const [activeCategory, setActiveCategory] = useState<ProductCategoryId | "all">("all");
 
@@ -347,13 +352,14 @@ function Index() {
   const orderMessage = buildOrderMessage(quantities, customer);
 
   useEffect(() => {
-    if (!cartOpen && !menuOpen) return;
+    if (!cartOpen && !menuOpen && !selectedProduct) return;
 
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setCartOpen(false);
         setMenuOpen(false);
+        setSelectedProduct(null);
       }
     };
 
@@ -364,7 +370,7 @@ function Index() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [cartOpen, menuOpen]);
+  }, [cartOpen, menuOpen, selectedProduct]);
 
   function changeQuantity(id: ProductId, change: number) {
     setQuantities((current) => {
@@ -532,6 +538,7 @@ function Index() {
                   key={product.id}
                   product={product}
                   quantity={quantities[product.id] ?? 0}
+                  onSelect={() => setSelectedProduct(product)}
                   onAddFirst={() => handleAddToOrder(product.id)}
                   onAdd={() => changeQuantity(product.id, 1)}
                   onRemove={() => changeQuantity(product.id, -1)}
@@ -813,6 +820,25 @@ function Index() {
         </div>
       )}
 
+      {/* Product Details Pop-Up Modal */}
+      {selectedProduct && (
+        <ProductDetailModal
+          product={selectedProduct}
+          quantity={quantities[selectedProduct.id] ?? 0}
+          onClose={() => setSelectedProduct(null)}
+          onAddFirst={() => {
+            setSelectedProduct(null);
+            handleAddToOrder(selectedProduct.id);
+          }}
+          onAdd={() => changeQuantity(selectedProduct.id, 1)}
+          onRemove={() => changeQuantity(selectedProduct.id, -1)}
+          onOpenCart={() => {
+            setSelectedProduct(null);
+            setCartOpen(true);
+          }}
+        />
+      )}
+
       {/* Slide-out WhatsApp Order Cart */}
       {cartOpen && (
         <div
@@ -935,12 +961,14 @@ function Index() {
 function ProductCard({
   product,
   quantity,
+  onSelect,
   onAddFirst,
   onAdd,
   onRemove,
 }: {
   product: Product;
   quantity: number;
+  onSelect: () => void;
   onAddFirst: () => void;
   onAdd: () => void;
   onRemove: () => void;
@@ -950,15 +978,28 @@ function ProductCard({
 
   return (
     <article className="product-card">
-      <div className="product-card__media">
-        <img src={product.image} alt={product.name} loading="lazy" />
-        <span className="product-card__tag">{categoryLabel}</span>
-      </div>
-      <div className="product-card__body">
-        <span className="product-card__spec">{product.specTag}</span>
-        <h3 className="product-card__name">{product.name}</h3>
-        <p className="product-card__blurb">{product.blurb}</p>
-        <p className="product-card__price">{formatPrice(product.price)}</p>
+      <button
+        type="button"
+        className="product-card__trigger"
+        onClick={onSelect}
+        aria-label={`View details for ${product.name}`}
+      >
+        <div className="product-card__media">
+          <img src={product.image} alt={product.name} loading="lazy" />
+          <span className="product-card__tag">{categoryLabel}</span>
+          <span className="product-card__peek" aria-hidden="true">
+            <Eye /> Details
+          </span>
+        </div>
+        <div className="product-card__info">
+          <span className="product-card__spec">{product.specTag}</span>
+          <h3 className="product-card__name">{product.name}</h3>
+          <p className="product-card__blurb">{product.blurb}</p>
+          <p className="product-card__price">{formatPrice(product.price)}</p>
+        </div>
+      </button>
+
+      <div className="product-card__footer">
         {quantity > 0 ? (
           <div className="qty-control" aria-label={`${product.name} quantity`}>
             <button type="button" aria-label={`Remove one ${product.name}`} onClick={onRemove}>
@@ -978,6 +1019,127 @@ function ProductCard({
         )}
       </div>
     </article>
+  );
+}
+
+function ProductDetailModal({
+  product,
+  quantity,
+  onClose,
+  onAddFirst,
+  onAdd,
+  onRemove,
+  onOpenCart,
+}: {
+  product: Product;
+  quantity: number;
+  onClose: () => void;
+  onAddFirst: () => void;
+  onAdd: () => void;
+  onRemove: () => void;
+  onOpenCart: () => void;
+}) {
+  const categoryLabel =
+    productCategories.find((category) => category.id === product.category)?.label ?? "";
+  const directOrderMessage = `Hello Andrews Phone Accessories! I'd like to order ${product.name} (${formatPrice(
+    product.price,
+  )}). Is it available?`;
+
+  return (
+    <div
+      className="product-modal-overlay"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="product-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-modal-title"
+      >
+        <button
+          type="button"
+          className="icon-button product-modal__close"
+          onClick={onClose}
+          aria-label="Close product details"
+        >
+          <X aria-hidden="true" />
+        </button>
+
+        <div className="product-modal__media">
+          <img src={product.image} alt={product.name} />
+          <span className="product-card__tag">{categoryLabel}</span>
+        </div>
+
+        <div className="product-modal__body">
+          <div className="product-modal__meta">
+            <span className="product-card__spec">{product.specTag}</span>
+            <span className="product-modal__price">{formatPrice(product.price)}</span>
+          </div>
+
+          <h2 className="product-modal__title" id="product-modal-title">
+            {product.name}
+          </h2>
+          <p className="product-modal__desc">{product.description}</p>
+
+          <ul className="product-modal__highlights">
+            {product.highlights.map((item) => (
+              <li key={item}>
+                <CheckCircle2 aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className="product-modal__store-note">
+            Available at <strong>{STORE_ADDRESS}</strong> · Same-day Eldoret delivery
+          </p>
+
+          <div className="product-modal__actions">
+            {quantity > 0 ? (
+              <div className="product-modal__qty-row">
+                <div className="qty-control" aria-label={`${product.name} quantity`}>
+                  <button
+                    type="button"
+                    aria-label={`Remove one ${product.name}`}
+                    onClick={onRemove}
+                  >
+                    <Minus aria-hidden="true" />
+                  </button>
+                  <span className="qty-control__value" aria-live="polite">
+                    {quantity}
+                  </span>
+                  <button type="button" aria-label={`Add one ${product.name}`} onClick={onAdd}>
+                    <Plus aria-hidden="true" />
+                  </button>
+                </div>
+                <button type="button" className="btn btn-royal" onClick={onOpenCart}>
+                  <ShoppingBag aria-hidden="true" /> View Order ({quantity})
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-royal product-modal__btn"
+                onClick={onAddFirst}
+              >
+                <Plus aria-hidden="true" /> Add to Order — {formatPrice(product.price)}
+              </button>
+            )}
+
+            <a
+              className="btn btn-whatsapp product-modal__btn"
+              href={whatsappLink(directOrderMessage)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <WhatsAppIcon /> Order Directly on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
