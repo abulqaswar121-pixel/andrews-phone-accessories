@@ -2,37 +2,49 @@
 
 Build a premium, mobile-first single-page website for "Andrews Phone Accessories", a phone accessories shop in Eldoret, Kenya. Use the attached logo (black circle, gold line-art of headphones, phone and USB cable).
 
-
-
 STYLE
 
-- Black background, gold as the main accent, blue as a secondary accent for buttons. White body text.
+- Near-black backdrop with a blue cast, deep royal blue for primary actions, metallic gold for
+  headings, prices, badges and card borders. White/warm body text.
 
-- Elegant and bold: gold gradient headings, rounded cards with soft gold borders, smooth fade-ins, subtle glow on buttons.
+- Clean and bold: gold gradient headlines, rounded cards with soft gold borders, smooth fade-ins,
+  subtle glows on buttons. WhatsApp actions use the WhatsApp green so chats read instantly.
 
-- Sticky top bar with the logo and an "Order on WhatsApp" button.
+- Sticky top bar with the logo, store title, a cart icon with a live item count and an
+  "Order on WhatsApp" button.
 
-- Choose all visuals yourself. Create tasteful product imagery for each item (clean illustrations or product-style graphics in the gold and black theme). No photos needed from me.
-
-
+- Real product photography (Unsplash) lives in `public/images/products/` — one card photo plus a
+  small thumb per item. Swap the paths in `src/data/products.ts` to change any picture.
 
 SECTIONS (one page, in order)
 
-1. Hero: logo, headline "Premium Phone Accessories in Eldoret", short subline, buttons "Shop Now" and "Order on WhatsApp", subtle animated gold glow.
+1. Hero: headline "Quality Phone Accessories in Eldoret", subline with the Shop No. 48 address,
+   "Browse Products" + "Chat on WhatsApp" buttons and trust points (Genuine Quality, Affordable
+   Prices, Quick Town Delivery).
 
-2. Products: 8 cards, each with an image, name, price and "Add to order" button:
+2. Products: 8 cards with photo, category chip, name, price in Ksh and "+ Add to Order" that turns
+   into a +/− quantity selector. Filter tabs: All, Covers & Protection, Chargers & Cables, Audio,
+   Power Banks & Holders.
 
-   Phone Covers Ksh 500, Screen Protectors Ksh 300, Fast Chargers Ksh 800, USB Cables Ksh 400, Earphones / AirPods Ksh 1,500, Power Banks Ksh 2,500, Phone Holders Ksh 600, Bluetooth Speakers Ksh 2,000.
+3. WhatsApp cart: slide-out panel with mini photos, quantities, per-item totals, running total in
+   Ksh, customer name + Eldoret delivery area fields, and a big "Send Order on WhatsApp" button
+   that opens wa.me/254733425404 with a pre-filled message.
 
-3. WhatsApp cart: slide-up cart with quantities and a running total in KES. "Send order on WhatsApp" opens wa.me/254733425404 with a neat pre-filled message listing items, quantities, total, and a line for the customer's name and delivery area.
+4. Moving trust marquee: a scrolling gold strip of store highlights (pauses on hover).
 
-4. Why choose us: 4 short cards (wide range of accessories, fair prices, easy WhatsApp ordering, friendly local shop). Do not invent numbers, awards or reviews.
+5. Why shop with us: four benefit cards (wide range, fair prices, easy WhatsApp ordering,
+   friendly local shop).
 
-5. Visit us: "Eldoret Town, Shop No. 48". Hours: Mon to Sat 8am to 8pm, Sun 10am to 6pm. Add a stylish map-style graphic and a big "Chat on WhatsApp" button.
+6. Visit us: "Eldoret Town, Shop No. 48", opening hours, a live "Open Today / Closed Today" badge
+   computed in Africa/Nairobi time, Get Directions + Ask on WhatsApp buttons and a map graphic.
 
-6. Footer: logo, WhatsApp 0733425404, "Website by Najeeb Digital Hub".
+7. FAQs: five short question/answer cards covering ordering, delivery, location and advice.
 
+8. Footer: logo, WhatsApp/call 0733425404, hours, and "Website by Najeeb Digital Hub".
 
+Motion & polish: hero background photo with slow Ken Burns zoom and gold shimmer headline,
+scroll-reveal sections, gold scroll-progress bar, header elevation on scroll, card shine sweep,
+pulsing WhatsApp float — all disabled under `prefers-reduced-motion`.
 
 EXTRA
 
