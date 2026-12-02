@@ -1,6 +1,6 @@
 /**
  * Store catalog — the single source of truth for products, prices and photos.
- * Update names, prices, blurbs or swap the photo paths here and the whole
+ * Update names, prices, spec tags or swap the photo paths here and the whole
  * site (cards, cart, WhatsApp order message) updates with it.
  *
  * Photos live in `public/images/products/` (card size + small thumb size).
@@ -31,6 +31,8 @@ export interface Product {
   image: string;
   /** Small photo used inside the order cart. */
   thumb: string;
+  /** Short key spec tag shown on each card. */
+  specTag: string;
   blurb: string;
 }
 
@@ -42,7 +44,8 @@ export const products: Product[] = [
     category: "covers-protection",
     image: "/images/products/covers.jpg",
     thumb: "/images/products/covers-thumb.jpg",
-    blurb: "Slim, shockproof fits for every model",
+    specTag: "Shockproof Slim Fit",
+    blurb: "Raised camera bezel & drop protection",
   },
   {
     id: "screen-protectors",
@@ -51,7 +54,8 @@ export const products: Product[] = [
     category: "covers-protection",
     image: "/images/products/screen-protectors.jpg",
     thumb: "/images/products/screen-protectors-thumb.jpg",
-    blurb: "Tempered glass, bubble-free finish",
+    specTag: "9H Tempered Glass",
+    blurb: "Scratch-resistant, bubble-free clarity",
   },
   {
     id: "fast-chargers",
@@ -60,7 +64,8 @@ export const products: Product[] = [
     category: "chargers-cables",
     image: "/images/products/fast-chargers.jpg",
     thumb: "/images/products/fast-chargers-thumb.jpg",
-    blurb: "Dual-port turbo wall adapters",
+    specTag: "Dual Port Fast Charge",
+    blurb: "Safe, rapid wall charging for daily use",
   },
   {
     id: "usb-cables",
@@ -69,7 +74,8 @@ export const products: Product[] = [
     category: "chargers-cables",
     image: "/images/products/usb-cables.jpg",
     thumb: "/images/products/usb-cables-thumb.jpg",
-    blurb: "Durable fast-charge & sync cords",
+    specTag: "Fast Charge & Sync",
+    blurb: "Reinforced Type-C, Lightning & Micro-USB",
   },
   {
     id: "earphones",
@@ -78,7 +84,8 @@ export const products: Product[] = [
     category: "audio",
     image: "/images/products/earphones.jpg",
     thumb: "/images/products/earphones-thumb.jpg",
-    blurb: "Crisp sound with wireless freedom",
+    specTag: "Crisp Sound",
+    blurb: "Clear calls & wireless charging case",
   },
   {
     id: "power-banks",
@@ -87,7 +94,8 @@ export const products: Product[] = [
     category: "power-holders",
     image: "/images/products/power-banks.jpg",
     thumb: "/images/products/power-banks-thumb.jpg",
-    blurb: "Big backup power for all-day use",
+    specTag: "High-Capacity Backup",
+    blurb: "Reliable multi-charge power on the go",
   },
   {
     id: "phone-holders",
@@ -96,7 +104,8 @@ export const products: Product[] = [
     category: "power-holders",
     image: "/images/products/phone-holders.jpg",
     thumb: "/images/products/phone-holders-thumb.jpg",
-    blurb: "Steady grips for desk and car",
+    specTag: "360° Steady Grip",
+    blurb: "Stable mount for car dash or desk",
   },
   {
     id: "bluetooth-speakers",
@@ -105,7 +114,8 @@ export const products: Product[] = [
     category: "audio",
     image: "/images/products/bluetooth-speakers.jpg",
     thumb: "/images/products/bluetooth-speakers-thumb.jpg",
-    blurb: "Deep bass, portable sound",
+    specTag: "Deep Portable Bass",
+    blurb: "Loud, rich wireless sound anywhere",
   },
 ];
 
