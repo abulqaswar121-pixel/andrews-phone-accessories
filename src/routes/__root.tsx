@@ -78,27 +78,66 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Andrews Phone Accessories | Eldoret" },
+      { title: "Andrews Phone Accessories | Eldoret Town, Shop No. 48" },
       {
         name: "description",
         content:
-          "Quality phone covers, fast chargers, power banks, earphones and speakers in Eldoret, Kenya. Shop No. 48, Eldoret Town — order easily on WhatsApp.",
+          "Shop original phone covers (Ksh 500), 9H screen protectors (Ksh 300), fast chargers (Ksh 800), power banks (Ksh 2,500), earphones & speakers at Shop No. 48, Eldoret Town. Same-day delivery — order on WhatsApp: 0733425404.",
       },
       { name: "author", content: "Najeeb Digital Hub" },
       { name: "theme-color", content: "#05060b" },
-      { property: "og:title", content: "Andrews Phone Accessories | Eldoret" },
+      { itemProp: "name", content: "Andrews Phone Accessories — Shop No. 48, Eldoret Town" },
+      {
+        itemProp: "description",
+        content:
+          "Original phone covers, fast chargers, power banks, earphones & Bluetooth speakers from Ksh 300. Same-day Eldoret delivery — order on WhatsApp: 0733425404.",
+      },
+      { itemProp: "image", content: "/images/og-preview.jpg" },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_KE" },
+      { property: "og:site_name", content: "Andrews Phone Accessories" },
+      { property: "og:url", content: "/" },
+      {
+        property: "og:title",
+        content: "Andrews Phone Accessories — Shop No. 48, Eldoret Town",
+      },
       {
         property: "og:description",
         content:
-          "Durable covers, fast chargers, power banks and sound accessories at Shop No. 48, Eldoret Town. Order on WhatsApp.",
+          "Original phone covers, 9H screen protectors, fast chargers, power banks, earphones & speakers from Ksh 300. Same-day Eldoret delivery — tap to order on WhatsApp: 0733425404.",
       },
-      { property: "og:image", content: "/images/hero-bg.jpg" },
-      { property: "og:type", content: "website" },
+      { property: "og:image", content: "/images/og-preview.jpg" },
+      { property: "og:image:secure_url", content: "/images/og-preview.jpg" },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content:
+          "Andrews Phone Accessories in Eldoret Town, Shop No. 48 — Covers, Fast Chargers, Power Banks & Audio. WhatsApp 0733425404.",
+      },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Andrews Phone Accessories — Shop No. 48, Eldoret Town",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Original phone covers, fast chargers, power banks & speakers from Ksh 300 in Eldoret. Same-day delivery — order on WhatsApp: 0733425404.",
+      },
+      { name: "twitter:image", content: "/images/og-preview.jpg" },
+      {
+        name: "twitter:image:alt",
+        content:
+          "Andrews Phone Accessories in Eldoret Town, Shop No. 48 — Covers, Fast Chargers, Power Banks & Audio.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/logo.png" },
+      { rel: "canonical", href: "/" },
     ],
   }),
   shellComponent: RootShell,

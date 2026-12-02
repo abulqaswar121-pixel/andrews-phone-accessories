@@ -133,7 +133,9 @@ const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: "Andrews Phone Accessories",
+  image: "/images/og-preview.jpg",
   telephone: STORE_PHONE_INTL,
+  priceRange: "Ksh 300 - Ksh 2,500",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Shop No. 48, Eldoret Town",
@@ -167,7 +169,7 @@ const localBusinessSchema = {
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    meta: [{ title: "Andrews Phone Accessories | Eldoret" }],
+    meta: [{ title: "Andrews Phone Accessories | Eldoret Town, Shop No. 48" }],
     scripts: [
       {
         type: "application/ld+json",

@@ -44,6 +44,38 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function resolveOrigin(request: Request): string {
+  const url = new URL(request.url);
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const host =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
+  if (proto && host) return `${proto}://${host}`;
+  if (host) return `${url.protocol}//${host}`;
+  return url.origin;
+}
+
+async function absolutizeSocialMeta(response: Response, request: Request): Promise<Response> {
+  if (response.status !== 200) return response;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html")) return response;
+
+  const origin = resolveOrigin(request);
+  const html = await response.text();
+  const updated = html
+    .replaceAll('content="/images/og-preview.jpg"', `content="${origin}/images/og-preview.jpg"`)
+    .replaceAll('"/images/og-preview.jpg"', `"${origin}/images/og-preview.jpg"`)
+    .replace('<meta property="og:url" content="/"', `<meta property="og:url" content="${origin}/"`)
+    .replace('<link rel="canonical" href="/"', `<link rel="canonical" href="${origin}/"`);
+
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(updated, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
@@ -52,7 +84,8 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return await absolutizeSocialMeta(normalized, request);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
